@@ -112,4 +112,5 @@ jobs:
       - name: Run EAS build (android)
         env:
           EAS_TOKEN: ${{ secrets.EAS_TOKEN }}
+          EXPO_TOKEN: ${{ secrets.EAS_TOKEN }}
         run: eas build --platform android --non-interactive --profile production
