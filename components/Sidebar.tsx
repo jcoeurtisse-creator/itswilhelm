@@ -1,10 +1,11 @@
 import React, { useEffect } from 'react';
 import { View, Text, StyleSheet, Dimensions, TouchableOpacity, TouchableWithoutFeedback } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming, Easing } from 'react-native-reanimated';
-import { Inbox, Folder, Trash2, ChevronRight, Mic } from 'lucide-react-native';
+import { Inbox, Folder, Trash2, ChevronRight, Mic, Briefcase, HardHat } from 'lucide-react-native';
 import { AnimatedSidebarIcon } from './AnimatedSidebarIcon';
+import { useTheme } from '@/lib/ThemeContext';
 
-const { width, height } = Dimensions.get('window');
+const { width } = Dimensions.get('window');
 const SIDEBAR_WIDTH = width * 0.8;
 
 export type SectionType = 'notes' | 'projets' | 'trash' | 'historique_vocal';
@@ -23,6 +24,9 @@ interface SidebarProps {
 }
 
 export const Sidebar = ({ isOpen, onClose, activeSection, onSectionChange, counts }: SidebarProps) => {
+  const { theme, themeMode, toggleTheme } = useTheme();
+  const isChantier = themeMode === 'chantier';
+
   const translateX = useSharedValue(-SIDEBAR_WIDTH);
   const opacity = useSharedValue(0);
 
@@ -36,18 +40,21 @@ export const Sidebar = ({ isOpen, onClose, activeSection, onSectionChange, count
     }
   }, [isOpen]);
 
-  const backdropStyle = useAnimatedStyle(() => {
-    return {
-      opacity: opacity.value,
-      pointerEvents: isOpen ? 'auto' : 'none',
-    };
-  });
+  const backdropStyle = useAnimatedStyle(() => ({
+    opacity: opacity.value,
+    pointerEvents: isOpen ? 'auto' : 'none',
+  }));
 
-  const sidebarStyle = useAnimatedStyle(() => {
-    return {
-      transform: [{ translateX: translateX.value }],
-    };
-  });
+  const sidebarStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: translateX.value }],
+  }));
+
+  const navItems = [
+    { section: 'notes' as SectionType,           label: 'Toutes les notes',   Icon: Inbox,   count: counts?.notes },
+    { section: 'historique_vocal' as SectionType, label: 'Historique vocal',   Icon: Mic,     count: counts?.historique_vocal },
+    { section: 'projets' as SectionType,          label: 'Tous les projets',   Icon: Folder,  count: counts?.projets },
+    { section: 'trash' as SectionType,            label: 'Supprimé récemment', Icon: Trash2,  count: counts?.trash },
+  ];
 
   return (
     <View style={styles.container} pointerEvents={isOpen ? 'auto' : 'none'}>
@@ -57,12 +64,12 @@ export const Sidebar = ({ isOpen, onClose, activeSection, onSectionChange, count
       </TouchableWithoutFeedback>
 
       {/* Sidebar Panel */}
-      <Animated.View style={[styles.sidebar, sidebarStyle]}>
-        
-        {/* Top Header matching index.tsx exactly */}
+      <Animated.View style={[styles.sidebar, sidebarStyle, { backgroundColor: theme.sidebarBg }]}>
+
+        {/* Header */}
         <View style={styles.header}>
-          <TouchableOpacity 
-            style={styles.navButton}
+          <TouchableOpacity
+            style={[styles.navButton, { backgroundColor: theme.surface, borderColor: theme.border }]}
             onPress={onClose}
             activeOpacity={0.7}
           >
@@ -70,68 +77,55 @@ export const Sidebar = ({ isOpen, onClose, activeSection, onSectionChange, count
           </TouchableOpacity>
         </View>
 
-        {/* Content */}
+        {/* Nav Items */}
         <View style={styles.content}>
-          <Text style={styles.sectionTitle}>Dossiers</Text>
+          <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>Dossiers</Text>
 
-          {/* List Items */}
-          <TouchableOpacity 
-            style={[styles.listItem, activeSection === 'notes' && styles.listItemSelected]}
-            onPress={() => onSectionChange('notes')}
-          >
-            <View style={styles.itemLeft}>
-              <Inbox size={20} color={activeSection === 'notes' ? "#FFFFFF" : "#8E8E93"} strokeWidth={2} />
-              <Text style={activeSection === 'notes' ? styles.itemTextSelected : styles.itemText}>Toutes les notes</Text>
-            </View>
-            <View style={styles.itemRight}>
-              <Text style={styles.badgeText}>{counts?.notes || 0}</Text>
-              <ChevronRight size={18} color="#8E8E93" />
-            </View>
-          </TouchableOpacity>
-
-          <TouchableOpacity 
-            style={[styles.listItem, activeSection === 'historique_vocal' && styles.listItemSelected]}
-            onPress={() => onSectionChange('historique_vocal')}
-          >
-            <View style={styles.itemLeft}>
-              <Mic size={20} color={activeSection === 'historique_vocal' ? "#FFFFFF" : "#8E8E93"} strokeWidth={2} />
-              <Text style={activeSection === 'historique_vocal' ? styles.itemTextSelected : styles.itemText}>Historique vocal</Text>
-            </View>
-            <View style={styles.itemRight}>
-              <Text style={styles.badgeText}>{counts?.historique_vocal || 0}</Text>
-              <ChevronRight size={18} color="#8E8E93" />
-            </View>
-          </TouchableOpacity>
-
-          <TouchableOpacity 
-            style={[styles.listItem, activeSection === 'projets' && styles.listItemSelected]}
-            onPress={() => onSectionChange('projets')}
-          >
-            <View style={styles.itemLeft}>
-              <Folder size={20} color={activeSection === 'projets' ? "#FFFFFF" : "#8E8E93"} strokeWidth={2} />
-              <Text style={activeSection === 'projets' ? styles.itemTextSelected : styles.itemText}>Tous les projets</Text>
-            </View>
-            <View style={styles.itemRight}>
-              <Text style={styles.badgeText}>{counts?.projets || 0}</Text>
-              <ChevronRight size={18} color="#8E8E93" />
-            </View>
-          </TouchableOpacity>
-
-          <TouchableOpacity 
-            style={[styles.listItem, activeSection === 'trash' && styles.listItemSelected]}
-            onPress={() => onSectionChange('trash')}
-          >
-            <View style={styles.itemLeft}>
-              <Trash2 size={20} color={activeSection === 'trash' ? "#FFFFFF" : "#8E8E93"} strokeWidth={2} />
-              <Text style={activeSection === 'trash' ? styles.itemTextSelected : styles.itemText}>Supprimé récemment</Text>
-            </View>
-            <View style={styles.itemRight}>
-              <Text style={styles.badgeText}>{counts?.trash || 0}</Text>
-              <ChevronRight size={18} color="#8E8E93" />
-            </View>
-          </TouchableOpacity>
-
+          {navItems.map(({ section, label, Icon, count }) => {
+            const active = activeSection === section;
+            return (
+              <TouchableOpacity
+                key={section}
+                style={[styles.listItem, active && { backgroundColor: theme.sidebarSelected }]}
+                onPress={() => onSectionChange(section)}
+              >
+                <View style={styles.itemLeft}>
+                  <Icon size={20} color={active ? theme.text : theme.textSecondary} strokeWidth={2} />
+                  <Text style={[styles.itemText, { color: active ? theme.text : theme.textSecondary }]}>
+                    {label}
+                  </Text>
+                </View>
+                <View style={styles.itemRight}>
+                  <Text style={[styles.badgeText, { color: theme.textSecondary }]}>{count || 0}</Text>
+                  <ChevronRight size={18} color={theme.textSecondary} />
+                </View>
+              </TouchableOpacity>
+            );
+          })}
         </View>
+
+        {/* Footer — Toggle Bureau / Chantier */}
+        <View style={[styles.footer, { borderTopColor: theme.border }]}>
+          <TouchableOpacity
+            style={[styles.toggleBtn, { backgroundColor: isChantier ? '#FFF3CD' : '#1C2A3A' }]}
+            activeOpacity={0.8}
+            onPress={toggleTheme}
+          >
+            {isChantier
+              ? <Briefcase size={20} color="#8B6914" strokeWidth={2} />
+              : <HardHat size={20} color="#F5A623" strokeWidth={2} />
+            }
+            <View style={styles.toggleTextBlock}>
+              <Text style={[styles.toggleLabel, { color: isChantier ? '#8B6914' : '#F5A623' }]}>
+                {isChantier ? 'Passer en mode Bureau' : 'Passer en mode Chantier'}
+              </Text>
+              <Text style={[styles.toggleSub, { color: isChantier ? '#A0845C' : '#9BAFC0' }]}>
+                {isChantier ? 'Interface sombre · Intérieur' : 'Interface claire · Terrain'}
+              </Text>
+            </View>
+          </TouchableOpacity>
+        </View>
+
       </Animated.View>
     </View>
   );
@@ -152,15 +146,15 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     width: SIDEBAR_WIDTH,
-    backgroundColor: '#1E1E1E',
     borderTopRightRadius: 30,
     borderBottomRightRadius: 30,
-    paddingTop: 56, // Account for safe area roughly or match index.tsx top spacing
+    paddingTop: 56,
     shadowColor: '#000',
     shadowOffset: { width: 5, height: 0 },
     shadowOpacity: 0.3,
     shadowRadius: 20,
     elevation: 20,
+    flexDirection: 'column',
   },
   header: {
     paddingHorizontal: 16,
@@ -170,21 +164,18 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#1C1C1E',
     borderWidth: 1,
-    borderColor: '#333336',
     justifyContent: 'center',
     alignItems: 'center',
   },
   content: {
     paddingHorizontal: 16,
+    flex: 1,
   },
   sectionTitle: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#8E8E93',
     marginBottom: 16,
-    textTransform: 'none',
     letterSpacing: 0.5,
   },
   listItem: {
@@ -196,9 +187,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     marginBottom: 4,
   },
-  listItemSelected: {
-    backgroundColor: '#333333',
-  },
   itemLeft: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -206,13 +194,6 @@ const styles = StyleSheet.create({
   itemText: {
     fontSize: 16,
     fontWeight: '500',
-    color: '#EBEBF5',
-    marginLeft: 12,
-  },
-  itemTextSelected: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: '#FFFFFF',
     marginLeft: 12,
   },
   itemRight: {
@@ -221,7 +202,29 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontSize: 15,
-    color: '#8E8E93',
     marginRight: 6,
+  },
+  footer: {
+    padding: 16,
+    borderTopWidth: 1,
+  },
+  toggleBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 14,
+    borderRadius: 16,
+    gap: 12,
+  },
+  toggleTextBlock: {
+    flex: 1,
+  },
+  toggleLabel: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  toggleSub: {
+    fontSize: 12,
+    fontWeight: '400',
+    marginTop: 2,
   },
 });

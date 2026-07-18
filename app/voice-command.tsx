@@ -1,63 +1,56 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { 
-  StyleSheet, 
-  View, 
-  Text,
-  TextInput, 
-  TouchableOpacity, 
-  KeyboardAvoidingView, 
+import { AudioTranscriptionBottomSheet } from '@/components/AudioTranscriptionBottomSheet';
+import Dropdown from '@/components/Dropdown';
+import { RecordingBottomSheet } from '@/components/RecordingBottomSheet';
+import { AGATHA_FONT_BASE64 } from '@/features/Agatha_sansa_font/agatha_font_base64';
+import { CAVEAT_FONT_BASE64 } from '@/features/Caveat_font/caveat_font_base64';
+import { POSCA_FONT_BASE64 } from '@/features/Posca Mad Thrasherz_font/posca_font_base64';
+import { YUKI_FONT_BASE64 } from '@/features/YukiHandwritingEng-Regular_font/yuki_font_base64';
+import { supabase } from '@/lib/supabase';
+import { Ionicons } from '@expo/vector-icons';
+import { Audio } from 'expo-av';
+import * as DocumentPicker from 'expo-document-picker';
+import * as ImagePicker from 'expo-image-picker';
+import { useRouter } from 'expo-router';
+import {
+  AlarmClock,
+  ArrowLeft,
+  Camera,
+  CheckCircle2,
+  FolderOutput,
+  Image as ImageIcon,
+  Mic,
+  MoreVertical,
+  Redo2,
+  Share2,
+  Shirt,
+  Trash2,
+  Type,
+  Undo2,
+  Lock,
+  Unlock,
+  Sparkles,
+  FolderPlus,
+  Globe,
+  ListTodo
+} from 'lucide-react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  Keyboard,
+  KeyboardAvoidingView,
+  Modal,
   Platform,
   ScrollView,
-  Keyboard,
-  ActivityIndicator,
-  Modal,
-  Dimensions,
-  Share
+  Share,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View
 } from 'react-native';
-import { Image } from 'expo-image';
-import Animated, { LinearTransition, FadeIn, FadeOut, SlideInDown, SlideOutDown } from 'react-native-reanimated';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { 
-  ArrowLeft, 
-  MoreVertical, 
-  Camera, 
-  Mic, 
-  CheckCircle2,
-  Pin,
-  Shirt,
-  Share2,
-  AlarmClock,
-  FolderOutput,
-  Trash2,
-  Undo,
-  Redo,
-  Bold,
-  Italic,
-  Underline,
-  Strikethrough,
-  Outdent,
-  Indent,
-  ListOrdered,
-  List,
-  CheckSquare,
-  AlignLeft,
-  AlignRight,
-  Image as ImageIcon,
-  Type
-} from 'lucide-react-native';
-import { POSCA_FONT_BASE64 } from '@/features/Posca Mad Thrasherz_font/posca_font_base64';
-import { CAVEAT_FONT_BASE64 } from '@/features/Caveat_font/caveat_font_base64';
-import { AGATHA_FONT_BASE64 } from '@/features/Agatha_sansa_font/agatha_font_base64';
-import { YUKI_FONT_BASE64 } from '@/features/YukiHandwritingEng-Regular_font/yuki_font_base64';
-import { useRouter } from 'expo-router';
-import Dropdown from '@/components/Dropdown';
-import { Ionicons } from '@expo/vector-icons';
 import { RichEditor, actions } from 'react-native-pell-rich-editor';
-import { RecordingBottomSheet } from '@/components/RecordingBottomSheet';
-import { AudioTranscriptionBottomSheet } from '@/components/AudioTranscriptionBottomSheet';
-import { supabase } from '@/lib/supabase';
-import * as ImagePicker from 'expo-image-picker';
-import * as DocumentPicker from 'expo-document-picker';
+import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 // ─────────────────────────────────────────────────────────────
 // Icône waveform custom
@@ -372,7 +365,7 @@ const EDITOR_INIT_SCRIPT = `
             ].join(' !important;') + ' !important;';
             var labelSpan = labelDiv.querySelector('span');
             if (labelSpan) {
-              labelSpan.style.cssText = 'color:#E5E5EA !important;font-size:14px !important;font-weight:500 !important;font-family:-apple-system,sans-serif !important;line-height:1.3 !important;';
+              labelSpan.style.cssText = 'color:#FFFFFF !important;font-size:14px !important;font-weight:500 !important;font-family:-apple-system,sans-serif !important;line-height:1.3 !important;';
             }
           }
 
@@ -846,8 +839,8 @@ function buildImageHTML(dataUrl: string, label: string, id: string): string {
           style="position:absolute;top:12px;right:12px;background-color:rgba(0,0,0,0.65);border:none;width:30px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;color:white;font-size:16px;font-weight:bold;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;"
         >⋮</button>
       </div>
-      <div class="image-label" style="background-color:transparent !important;margin-top:8px !important;text-align:left !important;width:100% !important;box-sizing:border-box !important;position:static !important;padding:0 !important;word-break:break-word !important;white-space:normal !important;">
-        <span class="image-label-text" style="color:#FFFFFF !important;font-size:15px !important;font-weight:500 !important;font-family:-apple-system,sans-serif !important;line-height:1.3 !important;">${label}</span>
+      <div class="image-label" style="background-color:transparent !important;margin-top:6px !important;text-align:left !important;width:100% !important;box-sizing:border-box !important;position:static !important;padding:0 !important;word-break:break-word !important;white-space:normal !important;">
+        <span class="image-label-text" style="color:#8E8E93 !important;font-size:11px !important;font-weight:400 !important;font-family:-apple-system,sans-serif !important;line-height:1.3 !important;">${label}</span>
       </div>
     </div>
     <p><br></p>
@@ -860,6 +853,7 @@ function buildImageHTML(dataUrl: string, label: string, id: string): string {
 export default function NoteEditorScreen() {
   const router = useRouter();
   const richText = useRef<RichEditor>(null);
+  const extractResolverRef = useRef<((images: { id: string; dataUrl: string; label: string }[]) => void) | null>(null);
 
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
@@ -867,6 +861,8 @@ export default function NoteEditorScreen() {
   const [isSheetVisible, setIsSheetVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [editorHeight, setEditorHeight] = useState(200);
+  const [isPrivate, setIsPrivate] = useState(true);
+  const [isEnriched, setIsEnriched] = useState(false);
 
   const [activeStyles, setActiveStyles] = useState<string[]>([]);
   const [canUndo, setCanUndo] = useState(false);
@@ -876,20 +872,21 @@ export default function NoteEditorScreen() {
   const [isAgathaActive, setIsAgathaActive] = useState(false);
   const [isYukiActive, setIsYukiActive] = useState(false);
   const [isFontSheetVisible, setIsFontSheetVisible] = useState(false);
-  const [isCameraSheetVisible, setIsCameraSheetVisible] = useState(false);
   const [isVoiceMenuVisible, setIsVoiceMenuVisible] = useState(false);
   const [audioMetadata, setAudioMetadata] = useState<{ duration: number } | null>(null);
   const [audioUri, setAudioUri] = useState<string | null>(null);
   const [isAudioSheetVisible, setIsAudioSheetVisible] = useState(false);
   const [transcriptionText, setTranscriptionText] = useState<string>('');
+  const [isEnriching, setIsEnriching] = useState(false);
   const [clickedImageId, setClickedImageId] = useState<string | null>(null);
   const [isImageOptionsSheetVisible, setIsImageOptionsSheetVisible] = useState(false);
   const [isRenameDialogVisible, setIsRenameDialogVisible] = useState(false);
   const [renameValue, setRenameValue] = useState('');
 
   // ── États dynamiques pour le menu dropdown ─────────────────────────────
-  const [isPinned, setIsPinned] = useState(false);
   const [bgIndex, setBgIndex] = useState(0);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isSaved, setIsSaved] = useState(false);
   const bgColors = ['#000000', '#1C1C1E', '#160d26', '#0d1626']; // Noir, Gris, Violet, Bleu
   
   const [creationDate] = useState(() => {
@@ -898,12 +895,51 @@ export default function NoteEditorScreen() {
     return `${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
   });
 
+  const handleSaveNote = async () => {
+    if (!title.trim() && (!content || content === '<p><br></p>' || content.trim().length === 0)) return;
+    if (isSaving || isSaved) return;
+    
+    setIsSaving(true);
+    Keyboard.dismiss();
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      const { error } = await supabase.from('transcriptions').insert({
+        user_id: user?.id || null,
+        title: title.trim() || 'Note sans titre',
+        content: content,
+        audio_url: audioUri || null,
+        created_at: new Date().toISOString(),
+      });
+      if (error) throw error;
+      setIsSaved(true);
+      router.back();
+    } catch (err: any) {
+      console.error('Save error full:', JSON.stringify(err));
+      alert(`Erreur sauvegarde\nCode: ${err?.code}\nMsg: ${err?.message}\nDetails: ${err?.details}`);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   const handleShare = async () => {
     try {
-      const plainText = content.replace(/<[^>]*>/g, '').trim();
+      let shareTitle = title;
+      let shareMessage = '';
+      if (isEnriched) {
+        const hMatch = content.match(/<h[12][^>]*>(.*?)<\/h[12]>/);
+        if (hMatch) {
+          shareTitle = hMatch[1].replace(/<[^>]*>/g, '').trim();
+        }
+        const plainText = content.replace(/<[^>]*>/g, '').trim();
+        shareMessage = plainText;
+      } else {
+        const plainText = content.replace(/<[^>]*>/g, '').trim();
+        shareMessage = `${title || 'Note sans titre'}\n\n${plainText || '(Pas de contenu)'}`;
+      }
+
       await Share.share({
-        title: title || 'Note sans titre',
-        message: `${title || 'Note sans titre'}\n\n${plainText || '(Pas de contenu)'}`,
+        title: shareTitle || 'Note sans titre',
+        message: shareMessage,
       });
     } catch (error: any) {
       alert(`Erreur lors du partage : ${error.message}`);
@@ -933,7 +969,7 @@ export default function NoteEditorScreen() {
   const generateImageLabel = () => {
     const now = new Date();
     const pad = (n: number) => String(n).padStart(2, '0');
-    return `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+    return `${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
   };
 
   // ── Écoute clavier ────────────────────────────────────────────────────
@@ -948,6 +984,15 @@ export default function NoteEditorScreen() {
     );
     return () => { showSub.remove(); hideSub.remove(); };
   }, []);
+
+  // ── Détection de note enrichie ────────────────────────────────────────
+  useEffect(() => {
+    if (content && (content.includes('<h1') || content.includes('<h2') || content.includes('class="audio-indicator"'))) {
+      setIsEnriched(true);
+    }
+  }, [content]);
+
+
 
   // ── Suppression d'une image inline ────────────────────────────────────
   const handleDeleteInlineImage = () => {
@@ -976,14 +1021,49 @@ export default function NoteEditorScreen() {
     setClickedImageId(null);
   };
 
-  // ── Remplacement / recadrage d'une image inline ───────────────────────
+  // ── Remplacement d'une image inline ───────────────────────
+  const handleReplaceInlineImage = async () => {
+    if (!clickedImageId) return;
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== 'granted') { alert("Permission d'accéder à la galerie refusée."); return; }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      allowsEditing: false, quality: 0.8, base64: true,
+    });
+
+    if (!result.canceled && result.assets?.length > 0) {
+      const asset = result.assets[0];
+      const dataUrl = `data:image/jpeg;base64,${asset.base64}`;
+      const script = `
+        (function() {
+          var el = document.getElementById('${clickedImageId}');
+          if (!el) return;
+          var imgEl = el.querySelector('img');
+          if (imgEl) {
+            imgEl.src = '${dataUrl}';
+            var editorEl = document.querySelector('.pell-content');
+            if (editorEl) {
+              window.ReactNativeWebView.postMessage(JSON.stringify({
+                type: 'CONTENT_CHANGE', data: editorEl.innerHTML
+              }));
+            }
+          }
+        })();
+      `;
+      richText.current?.injectJavascript(script);
+    }
+    setIsImageOptionsSheetVisible(false);
+    setClickedImageId(null);
+  };
+
+  // ── Rogner une image inline (Nécessite de la re-sélectionner pour le moment) ──
   const handleCropInlineImage = async () => {
     if (!clickedImageId) return;
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== 'granted') { alert("Permission d'accéder à la galerie refusée."); return; }
 
     const result = await ImagePicker.launchImageLibraryAsync({
-      allowsEditing: true, quality: 0.6, base64: true,
+      allowsEditing: true, quality: 0.8, base64: true,
     });
 
     if (!result.canceled && result.assets?.length > 0) {
@@ -1014,18 +1094,26 @@ export default function NoteEditorScreen() {
   // ── Renommage d'une image inline ──────────────────────────────────────
   const handleRenameInlineImage = (newLabel: string) => {
     if (!clickedImageId || !newLabel.trim()) return;
-    const safeLabel = newLabel.replace(/'/g, "\\'");
+
+    // On passe le label et l'id via JSON.stringify() -> injecté comme de
+    // vrais littéraux JS sûrs (gère guillemets, backslashes, apostrophes,
+    // accents...) au lieu de les concaténer manuellement dans le script.
+    const safeId = JSON.stringify(clickedImageId);
+    const safeLabel = JSON.stringify(newLabel.trim());
+
     const script = `
       (function() {
-        var el = document.getElementById('${clickedImageId}');
+        var id = ${safeId};
+        var label = ${safeLabel};
+        var el = document.getElementById(id);
         if (!el) return;
         var labelEl = el.querySelector('.image-label-text');
         if (labelEl) {
-          labelEl.textContent = '${safeLabel}';
+          labelEl.textContent = label;
           var btn = el.querySelector('.options-btn');
           if (btn) {
             btn.setAttribute('onclick',
-              "window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'IMAGE_OPTIONS', id: '${clickedImageId}', label: '${safeLabel}' }))"
+              'window.ReactNativeWebView.postMessage(JSON.stringify({ type: "IMAGE_OPTIONS", id: ' + JSON.stringify(id) + ', label: ' + JSON.stringify(label) + ' }))'
             );
           }
           var editorEl = document.querySelector('.pell-content');
@@ -1044,30 +1132,35 @@ export default function NoteEditorScreen() {
 
   // ── Insertion d'image (caméra ou galerie) ─────────────────────────────
   const insertImage = async (fromCamera: boolean) => {
-    let asset: ImagePicker.ImagePickerAsset | null = null;
+    let assets: ImagePicker.ImagePickerAsset[] = [];
 
     if (fromCamera) {
       const { status } = await ImagePicker.requestCameraPermissionsAsync();
       if (status !== 'granted') { alert("Permission caméra refusée."); return; }
       const result = await ImagePicker.launchCameraAsync({ allowsEditing: true, quality: 0.6, base64: true });
-      if (!result.canceled && result.assets?.length > 0) asset = result.assets[0];
+      if (!result.canceled && result.assets?.length > 0) assets = result.assets;
     } else {
       const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (status !== 'granted') { alert("Permission galerie refusée."); return; }
-      const result = await ImagePicker.launchImageLibraryAsync({ allowsEditing: true, quality: 0.6, base64: true });
-      if (!result.canceled && result.assets?.length > 0) asset = result.assets[0];
+      const result = await ImagePicker.launchImageLibraryAsync({ allowsEditing: false, allowsMultipleSelection: true, quality: 0.6, base64: true });
+      if (!result.canceled && result.assets?.length > 0) assets = result.assets;
     }
 
-    if (!asset) return;
+    if (assets.length === 0) return;
 
-    const dataUrl = `data:image/jpeg;base64,${asset.base64}`;
-    const label = generateImageLabel();
-    const id = 'img-block-' + Date.now();
-    const html = buildImageHTML(dataUrl, label, id);
+    let htmlToInsert = '';
+    let lastId = '';
+
+    assets.forEach((asset, index) => {
+      const dataUrl = `data:image/jpeg;base64,${asset.base64}`;
+      const label = generateImageLabel();
+      const id = 'img-block-' + Date.now() + '-' + index;
+      lastId = id;
+      htmlToInsert += buildImageHTML(dataUrl, label, id);
+    });
 
     // Insérer le HTML dans l'éditeur
-    richText.current?.insertHTML(html);
-    setIsCameraSheetVisible(false);
+    richText.current?.insertHTML(htmlToInsert);
 
     // Après insertion : regrouper si nécessaire + placer le curseur après
     // Délai pour laisser le DOM se stabiliser avant de manipuler
@@ -1080,7 +1173,7 @@ export default function NoteEditorScreen() {
           // Petit délai supplémentaire pour que le groupement soit terminé
           setTimeout(function() {
             if (typeof window.focusAfterElement === 'function') {
-              window.focusAfterElement('${id}');
+              window.focusAfterElement('${lastId}');
             }
           }, 100);
         })();
@@ -1104,6 +1197,21 @@ export default function NoteEditorScreen() {
 
       const asset = result.assets[0];
       setIsVoiceMenuVisible(false);
+      setAudioUri(asset.uri);
+
+      // Obtenir la durée réelle de l'audio via expo-av
+      let durationSec = 60; // Fallback par défaut
+      try {
+        const { sound, status } = await Audio.Sound.createAsync({ uri: asset.uri });
+        if (status.isLoaded && status.durationMillis) {
+          durationSec = Math.round(status.durationMillis / 1000);
+        }
+        await sound.unloadAsync();
+      } catch (e) {
+        console.warn("Erreur lecture durée:", e);
+      }
+
+      setAudioMetadata({ duration: durationSec });
       getTranscription(asset.uri);
     } catch (err) {
       console.error("Document Picker Error:", err);
@@ -1145,6 +1253,160 @@ export default function NoteEditorScreen() {
     }
   };
 
+  // ── Extraction des blocs image déjà présents dans le contenu ───────────
+  // On délègue au DOM du WebView lui-même plutôt que de parser le HTML par
+  // regex côté React Native : le WebView connaît sa propre structure exacte
+  // (ordre des attributs, guillemets, espaces...) et ne peut pas se tromper.
+  // Un timeout de sécurité évite de bloquer indéfiniment si le message
+  // retour se perd (WebView pas encore prêt, etc.).
+  const extractImagesFromContent = (): Promise<{ id: string; dataUrl: string; label: string }[]> => {
+    return new Promise((resolve) => {
+      const script = `
+        (function() {
+          var blocks = Array.from(document.querySelectorAll('.note-image-block'));
+          var result = blocks.map(function(b) {
+            var img = b.querySelector('img');
+            var labelEl = b.querySelector('.image-label-text');
+            return {
+              id: b.id,
+              dataUrl: img ? img.src : '',
+              label: labelEl ? labelEl.textContent : ''
+            };
+          });
+          window.ReactNativeWebView.postMessage(JSON.stringify({
+            type: 'EXTRACTED_IMAGES',
+            data: result
+          }));
+        })();
+      `;
+
+      extractResolverRef.current = resolve;
+      richText.current?.injectJavascript(script);
+
+      // Garde-fou : si le WebView ne répond pas sous 2s, on résout avec un
+      // tableau vide plutôt que de bloquer enrichNote indéfiniment.
+      setTimeout(() => {
+        if (extractResolverRef.current === resolve) {
+          extractResolverRef.current = null;
+          resolve([]);
+        }
+      }, 2000);
+    });
+  };
+
+  // ── "Améliorer ma note" — génération du rapport structuré par IA ───────
+  // Envoie transcription + texte libre + photos (déjà en base64, déjà
+  // labellisées) à l'edge function `enrich-note`. Celle-ci renvoie un JSON
+  // { title, sections: [{ heading, text, photoIds: [] }] } où chaque photo
+  // a été classée par thème et commentée par le modèle (vision).
+  // On reconstruit ensuite le HTML avec le buildImageHTML existant pour ne
+  // rien casser du système de grouping / options déjà en place.
+  const enrichNote = async () => {
+    const images = await extractImagesFromContent();
+    if (!transcriptionText && images.length === 0) {
+      alert("Ajoute au moins une note vocale ou une photo avant d'améliorer la note.");
+      return;
+    }
+
+    setIsEnriching(true);
+    try {
+      const plainText = content.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+
+      const { data, error: functionError } = await supabase.functions.invoke('enrich-note', {
+        body: {
+          title,
+          transcription: transcriptionText,
+          freeText: plainText,
+          images: images.map((img) => ({ id: img.id, label: img.label, dataUrl: img.dataUrl })),
+        },
+      });
+
+      if (functionError) throw functionError;
+      if (!data?.sections || !Array.isArray(data.sections)) {
+        throw new Error("Réponse inattendue de l'IA (pas de sections).");
+      }
+
+      // Reconstruction du HTML final à partir des sections retournées
+      const imageById = new Map(images.map((img) => [img.id, img]));
+      let newHtml = '';
+
+      // Prepend audio indicator in HTML if audio metadata is present
+      if (audioMetadata) {
+        const formattedDuration = `${Math.floor(audioMetadata.duration / 60)}:${(audioMetadata.duration % 60).toString().padStart(2, '0')}`;
+        newHtml += `
+          <div class="audio-indicator" onclick="window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'OPEN_AUDIO_SHEET' }))" contenteditable="false" style="display:flex;align-items:center;margin-bottom:12px;color:#AEAEB2;font-size:13px;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;">
+            <span style="margin-right:8px;display:inline-flex;align-items:center;gap:3px;">
+              <span style="width:2.5px;height:4px;background-color:#AEAEB2;border-radius:1.25px;display:inline-block;"></span>
+              <span style="width:2.5px;height:10px;background-color:#AEAEB2;border-radius:1.25px;display:inline-block;"></span>
+              <span style="width:2.5px;height:16px;background-color:#AEAEB2;border-radius:1.25px;display:inline-block;"></span>
+              <span style="width:2.5px;height:10px;background-color:#AEAEB2;border-radius:1.25px;display:inline-block;"></span>
+              <span style="width:2.5px;height:4px;background-color:#AEAEB2;border-radius:1.25px;display:inline-block;"></span>
+            </span>
+            <span>${formattedDuration} &middot; Audio avec transcription</span>
+          </div>
+        `;
+      }
+
+      if (data.title) {
+        newHtml += `<h1>${escapeHtml(data.title)}</h1>`;
+      }
+
+      data.sections.forEach((section: { heading: string; text: string; photoIds?: string[] }) => {
+        if (section.heading) {
+          newHtml += `<h2>${escapeHtml(section.heading)}</h2>`;
+        }
+        if (section.text) {
+          newHtml += `<p>${escapeHtml(section.text)}</p>`;
+        }
+        (section.photoIds || []).forEach((pid) => {
+          const img = imageById.get(pid);
+          if (img) {
+            newHtml += buildImageHTML(img.dataUrl, img.label, img.id);
+          }
+        });
+      });
+
+      if (data.title) setTitle(data.title);
+      setIsEnriched(true);
+      setContent(newHtml);
+      richText.current?.setContentHTML(newHtml);
+
+      // Une fois le contenu injecté, on relance le regroupement d'images
+      // adjacentes pour retrouver la mise en page en grille 2x2.
+      setTimeout(() => {
+        richText.current?.injectJavascript(`
+          (function() {
+            if (typeof window.groupAdjacentImages === 'function') {
+              window.groupAdjacentImages();
+            }
+            if (typeof window.scheduleMeasure === 'function') {
+              window.scheduleMeasure(100);
+            }
+          })();
+        `);
+      }, 300);
+    } catch (err: any) {
+      console.error('Enrich Note Error:', err);
+      if (err.context && typeof err.context.json === 'function') {
+        try {
+          const body = await err.context.json();
+          console.error("Détails Edge Function:", body);
+          alert(`Erreur détaillée: ${JSON.stringify(body)}`);
+          return;
+        } catch(e) {}
+      }
+      alert(`Erreur lors de l'amélioration de la note : ${err.message}`);
+    } finally {
+      setIsEnriching(false);
+    }
+  };
+
+  const escapeHtml = (str: string) =>
+    str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+
   // ─────────────────────────────────────────────────────────────────────
   // RENDU
   // ─────────────────────────────────────────────────────────────────────
@@ -1162,70 +1424,42 @@ export default function NoteEditorScreen() {
           </TouchableOpacity>
 
           <View style={styles.headerRight}>
-            <View style={styles.undoRedoPill}>
-              <TouchableOpacity
-                style={styles.pillButton}
-                onPress={() => richText.current?.sendAction(actions.undo, 'result')}
-                disabled={!canUndo}
-              >
-                <Undo size={20} color={canUndo ? "#FFFFFF" : "#48484A"} strokeWidth={2} />
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.pillButton}
-                onPress={() => richText.current?.sendAction(actions.redo, 'result')}
-                disabled={!canRedo}
-              >
-                <Redo size={20} color={canRedo ? "#FFFFFF" : "#48484A"} strokeWidth={2} />
-              </TouchableOpacity>
-            </View>
+            <TouchableOpacity
+              style={styles.circleButton}
+              onPress={() => richText.current?.sendAction(actions.undo, 'result')}
+              disabled={!canUndo}
+            >
+              <Undo2 size={24} color="#FFFFFF" strokeWidth={1.5} opacity={canUndo ? 1 : 0.4} />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.circleButton}
+              onPress={() => richText.current?.sendAction(actions.redo, 'result')}
+              disabled={!canRedo}
+            >
+              <Redo2 size={24} color="#FFFFFF" strokeWidth={1.5} opacity={canRedo ? 1 : 0.4} />
+            </TouchableOpacity>
 
             <Dropdown>
               <Dropdown.Trigger style={styles.circleButton}>
                 <MoreVertical size={24} color="#FFFFFF" strokeWidth={1.5} />
               </Dropdown.Trigger>
               <Dropdown.Content style={styles.dropdownContent} position="auto">
-                {/* ── Boutons carrés du haut ── */}
-                <View style={styles.menuTopRow}>
-                  <TouchableOpacity
-                    style={[styles.menuSquareBtn, isPinned && styles.menuSquareBtnActive]}
-                    onPress={() => setIsPinned(p => !p)}
-                  >
-                    <Pin size={22} color={isPinned ? '#0A84FF' : '#FFFFFF'} strokeWidth={1.5} />
-                    <Text style={[styles.menuSquareText, isPinned && { color: '#0A84FF' }]}>
-                      {isPinned ? 'Épinglé' : 'Épingler'}
-                    </Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    style={styles.menuSquareBtn}
-                    onPress={() => setBgIndex(i => (i + 1) % bgColors.length)}
-                  >
-                    <View style={[styles.bgColorDot, { backgroundColor: bgColors[(bgIndex + 1) % bgColors.length] }]} />
-                    <Shirt size={22} color="#FFFFFF" strokeWidth={1.5} style={{ marginTop: -4 }} />
-                    <Text style={styles.menuSquareText}>Fond</Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity style={styles.menuSquareBtn} onPress={handleShare}>
-                    <Share2 size={22} color="#FFFFFF" strokeWidth={1.5} />
-                    <Text style={styles.menuSquareText}>Partager</Text>
-                  </TouchableOpacity>
-                </View>
-
                 {/* ── Liste d'actions ── */}
                 <View style={styles.actionListContainer}>
-                  <Dropdown.Item
-                    style={[styles.actionItem, styles.actionItemBorder]}
-                    onPress={handleReminder}
-                  >
-                    <AlarmClock size={20} color="#FFFFFF" strokeWidth={1.5} />
-                    <Text style={styles.actionText}>Rappel</Text>
-                  </Dropdown.Item>
                   <Dropdown.Item
                     style={[styles.actionItem, styles.actionItemBorder]}
                     onPress={handleMoveNote}
                   >
                     <FolderOutput size={20} color="#FFFFFF" strokeWidth={1.5} />
                     <Text style={styles.actionText}>Déplacer la note</Text>
+                  </Dropdown.Item>
+                  <Dropdown.Item
+                    style={[styles.actionItem, styles.actionItemBorder]}
+                    onPress={handleShare}
+                  >
+                    <Share2 size={20} color="#FFFFFF" strokeWidth={1.5} />
+                    <Text style={styles.actionText}>Partager</Text>
                   </Dropdown.Item>
                   <Dropdown.Item
                     style={styles.actionItem}
@@ -1244,9 +1478,13 @@ export default function NoteEditorScreen() {
             {(title.trim() !== '' || (content && content !== '<p><br></p>' && content.trim().length > 0)) && (
               <TouchableOpacity
                 style={styles.circleButton}
-                onPress={() => Keyboard.dismiss()}
+                onPress={handleSaveNote}
+                disabled={isSaving || isSaved}
               >
-                <CheckCircle2 size={24} color="#FFFFFF" strokeWidth={1.5} />
+                {isSaving
+                  ? <ActivityIndicator size="small" color="#0A84FF" />
+                  : <CheckCircle2 size={24} color={isSaved ? '#30D158' : '#FFFFFF'} strokeWidth={1.5} />
+                }
               </TouchableOpacity>
             )}
           </View>
@@ -1254,16 +1492,7 @@ export default function NoteEditorScreen() {
 
         {/* ── Titre fixe en haut ── */}
         <View style={styles.topContent}>
-          <TextInput
-            style={styles.titleInput}
-            placeholder="Titre"
-            placeholderTextColor="#48484A"
-            value={title}
-            onChangeText={setTitle}
-            maxLength={100}
-            autoFocus
-          />
-          {audioMetadata && (
+          {!isEnriched && audioMetadata && (
             <TouchableOpacity
               style={styles.audioIndicatorContainer}
               onPress={() => setIsAudioSheetVisible(true)}
@@ -1272,6 +1501,36 @@ export default function NoteEditorScreen() {
               <CustomWaveformIcon />
               <Text style={styles.audioIndicatorText}>
                 {`${Math.floor(audioMetadata.duration / 60)}:${(audioMetadata.duration % 60).toString().padStart(2, '0')} · Audio avec transcription`}
+              </Text>
+            </TouchableOpacity>
+          )}
+
+          {!isEnriched && (
+            <TextInput
+              style={styles.titleInput}
+              placeholder="Titre de la note"
+              placeholderTextColor="#48484A"
+              value={title}
+              onChangeText={setTitle}
+              maxLength={100}
+              autoFocus
+            />
+          )}
+
+          {!isEnriched && (transcriptionText || content.includes('note-image-block')) && (
+            <TouchableOpacity
+              style={styles.enrichButton}
+              onPress={enrichNote}
+              disabled={isEnriching}
+              activeOpacity={0.8}
+            >
+              {isEnriching ? (
+                <ActivityIndicator size="small" color="#C084FC" />
+              ) : (
+                <Sparkles size={14} color="#C084FC" />
+              )}
+              <Text style={styles.enrichButtonText}>
+                {isEnriching ? 'Amélioration en cours…' : 'Améliorer ma note'}
               </Text>
             </TouchableOpacity>
           )}
@@ -1286,7 +1545,7 @@ export default function NoteEditorScreen() {
           scrollEnabled={true}
           useContainer={false}
           onChange={setContent}
-          onMessage={(data) => {
+          onMessage={(data: any) => {
             if (!data) return;
             if (data.type === 'COMMAND_STATUS') {
               setCanUndo(data.undo);
@@ -1299,10 +1558,17 @@ export default function NoteEditorScreen() {
               setClickedImageId(data.id);
               setRenameValue(data.label);
               setIsImageOptionsSheetVisible(true);
+            } else if (data.type === 'OPEN_AUDIO_SHEET') {
+              setIsAudioSheetVisible(true);
             } else if (data.type === 'HEIGHT_UPDATE') {
               // ignoré avec flex:1
             } else if (data.type === 'CONTENT_CHANGE') {
               if (data.data) setContent(data.data);
+            } else if (data.type === 'EXTRACTED_IMAGES') {
+              if (extractResolverRef.current) {
+                extractResolverRef.current(data.data || []);
+                extractResolverRef.current = null;
+              }
             }
           }}
           editorInitializedCallback={() => {
@@ -1324,8 +1590,35 @@ export default function NoteEditorScreen() {
             contentCSSText: `
               font-size: 16px;
               font-family: sans-serif;
-              padding: 0 16px 100px 16px;
+              padding: 0 20px 100px 20px;
               margin-top: 0px;
+              body {
+                font-size: 16px;
+                line-height: 24px;
+                color: #E5E5EA;
+              }
+              h1 {
+                font-size: 28px;
+                font-weight: 700;
+                color: #FFFFFF;
+                margin-top: 8px;
+                margin-bottom: 16px;
+                line-height: 1.25;
+              }
+              h2 {
+                font-size: 20px;
+                font-weight: bold;
+                color: #FFFFFF;
+                margin-top: 20px;
+                margin-bottom: 10px;
+                line-height: 1.3;
+              }
+              p {
+                font-size: 16px;
+                line-height: 24px;
+                color: #E5E5EA;
+                margin-bottom: 12px;
+              }
               input[type="checkbox"] {
                 width: 18px; height: 18px;
                 margin-right: 8px;
@@ -1348,84 +1641,39 @@ export default function NoteEditorScreen() {
           }}
         />
 
-        {/* ── Barre d'outils (flux normal, pas absolue) ── */}
-        <View style={styles.bottomToolbarContainer}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.bottomToolbar}>
-            <TouchableOpacity style={styles.toolbarButton} onPress={() => setIsCameraSheetVisible(true)}>
-              <Camera size={22} color="#D1D1D6" strokeWidth={1.5} />
+        {/* ── Barres d'outils ── */}
+        {isKeyboardVisible ? (
+          <View style={styles.bottomToolbarContainer}>
+            <View style={styles.bottomToolbar}>
+              <TouchableOpacity style={styles.toolbarButton} onPress={takePhoto}>
+                <Camera size={22} color="#D1D1D6" strokeWidth={1.5} />
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.toolbarButton} onPress={selectPhoto}>
+                <ImageIcon size={22} color="#D1D1D6" strokeWidth={1.5} />
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.toolbarButton} onPress={() => richText.current?.sendAction(actions.checkboxList, 'result')}>
+                <ListTodo size={22} color="#D1D1D6" strokeWidth={1.5} />
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.toolbarButton} onPress={() => setIsVoiceMenuVisible(true)}>
+                {isLoading ? <ActivityIndicator size="small" color="#0A84FF" /> : <Mic size={22} color="#D1D1D6" strokeWidth={1.5} />}
+              </TouchableOpacity>
+            </View>
+          </View>
+        ) : (
+          <View style={styles.floatingBottomBar}>
+            <TouchableOpacity style={styles.floatingBtn} onPress={selectPhoto}>
+              <ImageIcon size={22} color="#FFFFFF" strokeWidth={1.5} />
             </TouchableOpacity>
-            <TouchableOpacity style={styles.toolbarButton} onPress={() => setIsVoiceMenuVisible(true)}>
-              {isLoading
-                ? <ActivityIndicator size="small" color="#0A84FF" />
-                : <Mic size={22} color="#D1D1D6" strokeWidth={1.5} />
-              }
+            
+            <TouchableOpacity style={styles.floatingBtn} onPress={takePhoto}>
+              <Camera size={22} color="#FFFFFF" strokeWidth={1.5} />
             </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.toolbarButton}
-              onPress={() => richText.current?.sendAction(actions.checkboxList, 'result')}
-            >
-              <CheckCircle2 size={22} color="#D1D1D6" strokeWidth={1.5} />
+            
+            <TouchableOpacity style={styles.floatingBtn} onPress={() => setIsVoiceMenuVisible(true)}>
+              <Mic size={22} color="#FFFFFF" strokeWidth={1.5} />
             </TouchableOpacity>
-
-            <View style={styles.toolbarDivider} />
-
-            <TouchableOpacity
-              style={styles.toolbarButton}
-              onPressIn={() => {
-                const snapScript = '(function(){var sel=window.getSelection();if(sel&&sel.rangeCount>0&&!sel.isCollapsed){try{window._savedRange=sel.getRangeAt(0).cloneRange();}catch(e){}}})();';
-                richText.current?.injectJavascript(snapScript);
-              }}
-              onPress={() => richText.current?.injectJavascript(`if (typeof window.applyFontToSavedRange === 'function') { window.applyFontToSavedRange(''); }`)}
-              activeOpacity={0.7}
-            >
-              <Type size={22} color={(!isPoscaActive && !isCaveatActive && !isAgathaActive && !isYukiActive) ? "#0A84FF" : "#D1D1D6"} strokeWidth={1.5} />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.fontPill, isPoscaActive && styles.fontPillActive]}
-              onPressIn={() => {
-                const snapScript = '(function(){var sel=window.getSelection();if(sel&&sel.rangeCount>0&&!sel.isCollapsed){try{window._savedRange=sel.getRangeAt(0).cloneRange();}catch(e){}}})();';
-                richText.current?.injectJavascript(snapScript);
-              }}
-              onPress={() => richText.current?.injectJavascript(`if (typeof window.applyFontToSavedRange === 'function') { window.applyFontToSavedRange('Posca Mad Thrasherz'); }`)}
-            >
-              <Text style={[styles.fontPillText, {fontFamily: 'Posca Mad Thrasherz'}]}>P</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.fontPill, isCaveatActive && styles.fontPillActive]}
-              onPressIn={() => {
-                const snapScript = '(function(){var sel=window.getSelection();if(sel&&sel.rangeCount>0&&!sel.isCollapsed){try{window._savedRange=sel.getRangeAt(0).cloneRange();}catch(e){}}})();';
-                richText.current?.injectJavascript(snapScript);
-              }}
-              onPress={() => richText.current?.injectJavascript(`if (typeof window.applyFontToSavedRange === 'function') { window.applyFontToSavedRange('Caveat'); }`)}
-            >
-              <Text style={[styles.fontPillText, {fontFamily: 'Caveat'}]}>C</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.fontPill, isAgathaActive && styles.fontPillActive]}
-              onPressIn={() => {
-                const snapScript = '(function(){var sel=window.getSelection();if(sel&&sel.rangeCount>0&&!sel.isCollapsed){try{window._savedRange=sel.getRangeAt(0).cloneRange();}catch(e){}}})();';
-                richText.current?.injectJavascript(snapScript);
-              }}
-              onPress={() => richText.current?.injectJavascript(`if (typeof window.applyFontToSavedRange === 'function') { window.applyFontToSavedRange('Agatha Sansa'); }`)}
-            >
-              <Text style={[styles.fontPillText, {fontFamily: 'Agatha Sansa'}]}>A</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.fontPill, isYukiActive && styles.fontPillActive]}
-              onPressIn={() => {
-                const snapScript = '(function(){var sel=window.getSelection();if(sel&&sel.rangeCount>0&&!sel.isCollapsed){try{window._savedRange=sel.getRangeAt(0).cloneRange();}catch(e){}}})();';
-                richText.current?.injectJavascript(snapScript);
-              }}
-              onPress={() => richText.current?.injectJavascript(`if (typeof window.applyFontToSavedRange === 'function') { window.applyFontToSavedRange('YukiHandwritingEng-Regular'); }`)}
-            >
-              <Text style={[styles.fontPillText, {fontFamily: 'YukiHandwritingEng-Regular'}]}>Y</Text>
-            </TouchableOpacity>
-          </ScrollView>
-        </View>
+          </View>
+        )}
 
       </KeyboardAvoidingView>
 
@@ -1437,7 +1685,7 @@ export default function NoteEditorScreen() {
         onRecordingComplete={(uri, duration) => {
           setIsSheetVisible(false);
           setAudioUri(uri);
-          if (duration !== undefined) setAudioMetadata({ duration });
+          setAudioMetadata({ duration: duration !== undefined ? duration : 60 });
           getTranscription(uri);
         }}
       />
@@ -1471,31 +1719,7 @@ export default function NoteEditorScreen() {
         </TouchableOpacity>
       </Modal>
 
-      <Modal
-        visible={isCameraSheetVisible}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setIsCameraSheetVisible(false)}
-      >
-        <TouchableOpacity
-          style={styles.modalOverlay}
-          activeOpacity={1}
-          onPress={() => setIsCameraSheetVisible(false)}
-        >
-          <Animated.View entering={SlideInDown.duration(200)} exiting={SlideOutDown.duration(200)} style={styles.cameraSheetContainer}>
-            <View style={styles.cameraSheetContent}>
-              <TouchableOpacity style={styles.cameraSheetButton} onPress={takePhoto}>
-                <Camera size={26} color="#FFFFFF" strokeWidth={1.5} />
-                <Text style={styles.cameraSheetButtonText}>Prendre une photo</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.cameraSheetButton} onPress={selectPhoto}>
-                <ImageIcon size={26} color="#FFFFFF" strokeWidth={1.5} />
-                <Text style={styles.cameraSheetButtonText} numberOfLines={1}>Sélectionner une photo</Text>
-              </TouchableOpacity>
-            </View>
-          </Animated.View>
-        </TouchableOpacity>
-      </Modal>
+
 
       {audioUri && (
         <AudioTranscriptionBottomSheet
@@ -1507,6 +1731,18 @@ export default function NoteEditorScreen() {
             setAudioUri(null);
             setAudioMetadata(null);
             setTranscriptionText('');
+            richText.current?.injectJavascript(`
+              (function() {
+                var el = document.querySelector('.audio-indicator');
+                if (el) el.remove();
+                var editorEl = document.querySelector('.pell-content');
+                if (editorEl) {
+                  window.ReactNativeWebView.postMessage(JSON.stringify({
+                    type: 'CONTENT_CHANGE', data: editorEl.innerHTML
+                  }));
+                }
+              })();
+            `);
           }}
         />
       )}
@@ -1527,9 +1763,13 @@ export default function NoteEditorScreen() {
                 <Ionicons name="pencil-outline" size={20} color="#FFFFFF" />
                 <Text style={styles.sheetMenuText}>Renommer</Text>
               </TouchableOpacity>
+              <TouchableOpacity style={styles.sheetMenuItem} onPress={handleReplaceInlineImage}>
+                <Ionicons name="image-outline" size={20} color="#FFFFFF" />
+                <Text style={styles.sheetMenuText}>Remplacer</Text>
+              </TouchableOpacity>
               <TouchableOpacity style={styles.sheetMenuItem} onPress={handleCropInlineImage}>
                 <Ionicons name="crop-outline" size={20} color="#FFFFFF" />
-                <Text style={styles.sheetMenuText}>Rogner ou Remplacer</Text>
+                <Text style={styles.sheetMenuText}>Rogner</Text>
               </TouchableOpacity>
               <View style={styles.sheetMenuSeparator} />
               <TouchableOpacity style={styles.sheetMenuItem} onPress={handleDeleteInlineImage}>
@@ -1587,23 +1827,23 @@ export default function NoteEditorScreen() {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#000000' },
   keyboardAvoiding: { flex: 1 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4 },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, height: 60 },
   circleButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#1C1C1E', justifyContent: 'center', alignItems: 'center' },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  undoRedoPill: { flexDirection: 'row', backgroundColor: '#1C1C1E', borderRadius: 22, paddingHorizontal: 8, height: 44, alignItems: 'center', gap: 4 },
-  pillButton: { padding: 8 },
   scrollContainer: { flex: 1 },
-  scrollContent: { paddingHorizontal: 16, paddingTop: 0, paddingBottom: 16 },
-  topContent: { paddingHorizontal: 16, paddingTop: 0, paddingBottom: 4 },
-  titleInput: { fontSize: 32, fontWeight: 'bold', color: '#FFFFFF', marginBottom: 0, paddingHorizontal: 0 },
+  scrollContent: { paddingHorizontal: 20, paddingTop: 0, paddingBottom: 16 },
+  topContent: { paddingHorizontal: 20, paddingTop: 0, paddingBottom: 4 },
+  titleInput: { fontSize: 28, fontWeight: '700', color: '#FFFFFF', marginBottom: 0, paddingHorizontal: 0 },
   richEditor: { flex: 1, minHeight: 200 },
-  bottomToolbarContainer: { alignItems: 'center', paddingHorizontal: 16, paddingBottom: 12, paddingTop: 8 },
-  bottomToolbar: { flexDirection: 'row', backgroundColor: '#1C1C1E', borderRadius: 24, paddingHorizontal: 16, paddingVertical: 10, gap: 12, borderWidth: 1, borderColor: '#333336', shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 10, elevation: 8, alignItems: 'center' },
+  floatingBottomBar: { position: 'absolute', bottom: 30, left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 12 },
+  floatingBtn: { width: 60, height: 40, borderRadius: 20, backgroundColor: '#1C1C1E', justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: '#2C2C2E' },
+  bottomToolbarContainer: { width: '100%', backgroundColor: 'transparent', alignItems: 'center' },
+  bottomToolbar: { flexDirection: 'row', width: '100%', height: 50, backgroundColor: '#1C1C1E', borderTopWidth: 1, borderTopColor: '#333336', justifyContent: 'space-around', alignItems: 'center' },
   toolbarButton: { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
-  toolbarDivider: { width: 1, height: 24, backgroundColor: '#333336', marginHorizontal: 4 },
-  fontPill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, backgroundColor: '#2C2C2E', justifyContent: 'center', alignItems: 'center' },
-  fontPillActive: { backgroundColor: '#0A84FF' },
-  fontPillText: { color: '#FFFFFF', fontSize: 14, fontWeight: '500' },
+  fontBubbleContainer: { flexDirection: 'row', backgroundColor: 'rgba(28, 28, 30, 0.95)', borderRadius: 20, borderWidth: 1, borderColor: '#333336', paddingHorizontal: 8, paddingVertical: 6, gap: 8, alignSelf: 'center', marginBottom: 8, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.25, shadowRadius: 3.84, elevation: 5 },
+  fontBubbleItem: { width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(255, 255, 255, 0.05)', justifyContent: 'center', alignItems: 'center' },
+  fontBubbleItemActive: { backgroundColor: '#0A84FF' },
+  fontBubbleText: { color: '#FFFFFF', fontSize: 14, fontWeight: '500' },
   dropdownContent: { backgroundColor: '#1C1C1E', borderRadius: 24, padding: 16, width: 320, borderWidth: 1, borderColor: '#333336' },
   menuTopRow: { flexDirection: 'row', justifyContent: 'center', gap: 16, marginBottom: 16 },
   menuSquareBtn: { width: 75, height: 75, borderRadius: 12, borderWidth: 1, borderColor: '#48484A', justifyContent: 'center', alignItems: 'center', padding: 4 },
@@ -1620,10 +1860,12 @@ const styles = StyleSheet.create({
   cameraSheetContent: { gap: 12 },
   cameraSheetButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#1C1C1E', paddingVertical: 16, paddingHorizontal: 20, borderRadius: 16, borderWidth: 1, borderColor: '#333336' },
   cameraSheetButtonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '500', marginLeft: 12 },
-  audioIndicatorContainer: { flexDirection: 'row', alignItems: 'center', marginBottom: 16, marginTop: 4 },
-  audioIndicatorText: { color: '#FFFFFF', fontSize: 14, fontWeight: '500' },
+  audioIndicatorContainer: { flexDirection: 'row', alignItems: 'center', marginBottom: 8, marginTop: 4 },
+  audioIndicatorText: { color: '#AEAEB2', fontSize: 12, fontWeight: '400' },
+  enrichButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: 'rgba(124, 58, 237, 0.08)', borderWidth: 1, borderColor: 'rgba(124, 58, 237, 0.3)', borderRadius: 14, height: 28, paddingHorizontal: 12, marginTop: 8, marginBottom: 20, alignSelf: 'flex-start' },
+  enrichButtonText: { color: '#C084FC', fontSize: 12, fontWeight: '500' },
   customWaveform: { flexDirection: 'row', alignItems: 'center', gap: 3, marginRight: 8 },
-  waveBar: { width: 2.5, backgroundColor: '#FFFFFF', borderRadius: 1.25 },
+  waveBar: { width: 2.5, backgroundColor: '#AEAEB2', borderRadius: 1.25 },
   imageGalleryContainer: { width: '100%', marginVertical: 16 },
   singleImageWrapper: { width: '100%', position: 'relative' },
   singleImage: { width: '100%', borderRadius: 16 },
