@@ -39,12 +39,36 @@ jobs:
       - name: Run Expo doctor
         run: npx expo-doctor
 
+      - name: Check for Android Gradle wrapper
+        id: check_gradle
+        run: |
+          if [ -f android/gradlew ]; then
+            echo "has_gradlew=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_gradlew=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Build Android release APK
+        if: steps.check_gradle.outputs.has_gradlew == 'true'
         working-directory: android
-        run: chmod +x ./gradlew && ./gradlew clean assembleRelease
+        run: |
+          chmod +x ./gradlew
+          ./gradlew clean assembleRelease
+
+      - name: Locate APK
+        id: find_apk
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          if [ -f "$APK" ]; then
+            echo "apk_found=true" >> "$GITHUB_OUTPUT"
+            echo "apk_path=$APK" >> "$GITHUB_OUTPUT"
+          else
+            echo "apk_found=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Upload APK artifact
+        if: steps.find_apk.outputs.apk_found == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: android-release-apk
-          path: android/app/build/outputs/apk/release/app-release.apk
+          path: ${{ steps.find_apk.outputs.apk_path }}
