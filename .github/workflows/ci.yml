@@ -48,6 +48,26 @@ jobs:
             echo "has_gradlew=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Set up Android SDK
+        if: steps.check_gradle.outputs.has_gradlew == 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          force-avd-creation: false
+
+      - name: Install Android build tools
+        if: steps.check_gradle.outputs.has_gradlew == 'true'
+        run: |
+          set -e
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$ANDROID_HOME/tools/bin/sdkmanager"
+          fi
+          echo "Installing Android build-tools and platforms"
+          yes | "$SDKMANAGER" "platform-tools" "platforms;android-33" "build-tools;33.0.2"
+          yes | "$SDKMANAGER" --licenses || true
+
       - name: Build Android release APK
         if: steps.check_gradle.outputs.has_gradlew == 'true'
         working-directory: android
