@@ -37,7 +37,7 @@ jobs:
         run: npm run lint
 
       - name: Run Expo doctor
-        run: npx expo doctor
+        run: npx expo-doctor
 
       - name: Build Android release APK
         working-directory: android
