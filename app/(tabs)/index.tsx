@@ -173,7 +173,7 @@ export default function HomeScreen() {
               : activeSection === 'historique_vocal' ? 'Historique vocal'
               : 'Supprimé récemment'}
           </Text>
-          <Text style={s.subtitle}>Aujourd'hui</Text>
+          <Text style={s.subtitle}>Aujourd&apos;hui</Text>
         </View>
 
         {activeSection === 'projets' && !selectedFolderId && (
@@ -223,7 +223,7 @@ export default function HomeScreen() {
               <Text style={s.transcriptionText}>{transcription}</Text>
               <TouchableOpacity style={s.saveButton} onPress={saveToHistory}>
                 <Ionicons name="cloud-upload-outline" size={20} color="white" />
-                <Text style={s.saveButtonText}>Sauvegarder dans l'historique</Text>
+                <Text style={s.saveButtonText}>Sauvegarder dans l&apos;historique</Text>
               </TouchableOpacity>
             </ScrollView>
           ) : isFetchingNotes ? (

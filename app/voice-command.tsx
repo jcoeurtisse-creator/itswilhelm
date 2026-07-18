@@ -1757,7 +1757,7 @@ export default function NoteEditorScreen() {
         <TouchableOpacity style={styles.sheetOverlay} activeOpacity={1} onPress={() => setIsImageOptionsSheetVisible(false)}>
           <View style={styles.sheetContent}>
             <View style={styles.sheetIndicator} />
-            <Text style={styles.sheetTitle}>Options de l'image</Text>
+            <Text style={styles.sheetTitle}>Options de l&apos;image</Text>
             <View style={styles.sheetMenu}>
               <TouchableOpacity style={styles.sheetMenuItem} onPress={() => { setIsImageOptionsSheetVisible(false); setIsRenameDialogVisible(true); }}>
                 <Ionicons name="pencil-outline" size={20} color="#FFFFFF" />
@@ -1792,12 +1792,12 @@ export default function NoteEditorScreen() {
       >
         <View style={styles.dialogOverlay}>
           <View style={styles.dialogContent}>
-            <Text style={styles.dialogTitle}>Renommer l'image</Text>
+            <Text style={styles.dialogTitle}>Renommer l&apos;image</Text>
             <TextInput
               style={styles.dialogInput}
               value={renameValue}
               onChangeText={setRenameValue}
-              placeholder="Nom de l'image"
+              placeholder="Nom de l&apos;image"
               placeholderTextColor="#48484A"
               autoFocus
               selectTextOnFocus
