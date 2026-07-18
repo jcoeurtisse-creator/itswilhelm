@@ -92,3 +92,24 @@ jobs:
         with:
           name: android-release-apk
           path: ${{ steps.find_apk.outputs.apk_path }}
+
+  eas-build:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '20'
+
+      - name: Install eas-cli
+        run: npm install -g eas-cli
+
+      - name: Run EAS build (android)
+        env:
+          EAS_TOKEN: ${{ secrets.EAS_TOKEN }}
+        run: eas build --platform android --non-interactive --profile production
